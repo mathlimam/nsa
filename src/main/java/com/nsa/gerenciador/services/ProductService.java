@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -32,5 +33,9 @@ public class ProductService {
 
     ProductDB findById(Long id) {
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Product not found"));
+    }
+
+    public List<ProductDB> findAll() {
+        return repository.findAll();
     }
 }

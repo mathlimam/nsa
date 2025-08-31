@@ -5,6 +5,8 @@ import com.nsa.gerenciador.repositories.CustomerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class CustomerService {
@@ -28,6 +30,10 @@ public class CustomerService {
 
     CustomerDB findById(Long id){
         return repository.findById(id).orElseThrow(() -> new RuntimeException("Customer not found"));
+    }
+
+    public List<CustomerDB> findAll(){
+        return repository.findAll();
     }
 
     public void delete(Long id){

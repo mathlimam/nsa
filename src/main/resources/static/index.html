@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NSA • Gerenciador</title>
+    <style>
+        :root{
+          --bg:linear-gradient(180deg,#f6fbf7 0%,#edf6f1 100%);
+          --panel:#fff; --bd:#e6efe9; --text:#0d1c13; --muted:#6c7a75;
+          --pri:#197a57; --pri-600:#115a40; --ring:rgba(25,122,87,.28);
+          --danger:#ea5a62; --danger-600:#cc3d45; --zebra:#f7fbf9; --amber:#f2b705;
+          --shadow:0 14px 36px rgba(12,36,24,.12);
+          --r:16px; --r-sm:12px;
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+        .container{max-width:1200px;margin:24px auto;padding:0 16px}
+
+        header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+        .brand{display:flex;align-items:center;gap:12px}
+        .logo{width:44px;height:44px;border-radius:14px;background:var(--pri);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:var(--shadow)}
+        h1{margin:0;font-size:clamp(18px,2.5vw,26px)}
+
+        .tabs{display:flex;gap:10px;flex-wrap:wrap}
+        .tab{appearance:none;border:1px solid var(--bd);background:#fff;color:var(--text);padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:800;transition:.2s}
+        .tab[aria-selected="true"], .btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+
+        .panel{background:var(--panel);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+        .row{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+        .col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+        @media (max-width:900px){.col-8,.col-6,.col-4,.col-3{grid-column:span 12}}
+
+        label{font-size:12px;font-weight:800;color:#0b1d12;text-transform:uppercase;letter-spacing:.03em}
+        input,select{width:100%;padding:12px 12px;border:1px solid #cfe3d6;border-radius:12px;background:#fff;font-size:15px}
+        input:focus,select:focus{outline:none;box-shadow:0 0 0 4px var(--ring);border-color:var(--pri)}
+
+        .btn{appearance:none;border:1px solid var(--bd);background:#fff;color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800;transition:.2s}
+        .btn:hover{filter:brightness(.98)}
+        .btn.primary:hover{background:var(--pri-600);border-color:var(--pri-600)}
+        .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+        .btn.danger:hover{background:var(--danger-600)}
+        .btn.ghost{background:transparent}
+        .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+        .kpis{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+        .kpi{flex:1 1 220px;border:1px solid var(--bd);border-radius:14px;background:#fff;box-shadow:var(--shadow);padding:14px}
+        .kpi .ttl{color:var(--muted);font-weight:700}
+        .kpi b{display:block;font-size:22px;margin-top:6px}
+
+        table{width:100%;border-collapse:collapse;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin-top:10px;background:#fff}
+        thead{background:#e9f6ef} th,td{padding:12px 10px;border-bottom:1px solid #edf3ee;text-align:center;font-size:14px}
+        tbody tr:nth-child(odd){background:var(--zebra)} tbody tr:hover{background:#eef7f3}
+
+        .muted{color:var(--muted);font-size:13px}
+        .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--bd);background:#fff;font-weight:800;font-size:12px}
+
+        .toast{position:fixed;inset:auto 16px 16px auto;display:none;padding:12px 14px;border-radius:12px;background:#111;color:#fff;box-shadow:var(--shadow);z-index:999}
+        .toast.error{background:#b71c1c}
+
+        .search{display:flex;gap:8px;align-items:center}
+        .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--bd)}
+
+        /* Modal para escolha de forma de pagamento */
+        .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:9999}
+        .modal-card{width:min(420px,92vw);background:#fff;border:1px solid var(--bd);border-radius:16px;box-shadow:var(--shadow);padding:16px}
+        .modal-card h3{margin:0 0 8px}
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div class="brand"><div class="logo">NS</div><h1>Gerenciador</h1></div>
+        <nav class="tabs" role="tablist">
+            <button class="tab" id="tab-clientes" role="tab" aria-selected="true">Clientes</button>
+            <button class="tab" id="tab-produtos" role="tab" aria-selected="false">Produtos</button>
+            <button class="tab" id="tab-ficha" role="tab" aria-selected="false" disabled>Ficha</button>
+        </nav>
+    </header>
+
+    <!-- CLIENTES -->
+    <section id="view-clientes" class="panel" role="tabpanel" aria-labelledby="tab-clientes">
+        <div class="row">
+            <div class="col-12"><h2 style="margin:0 0 8px">Cadastro de Clientes</h2></div>
+            <div class="col-6"><label>Nome</label><input id="cli-nome" /></div>
+            <div class="col-6"><label>Telefone</label><input id="cli-fone" /></div>
+            <div class="col-12 actions"><button class="btn primary" id="btn-add-cliente">Salvar Cliente</button></div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="row">
+            <div class="col-8 search"><input id="cli-search" placeholder="Buscar cliente..." /><button class="btn" id="btn-recarregar">↻</button></div>
+        </div>
+        <div style="height:8px"></div>
+        <div id="lista-clientes" class="row"></div>
+    </section>
+
+    <!-- PRODUTOS (catálogo global) -->
+    <section id="view-produtos" class="panel" role="tabpanel" aria-labelledby="tab-produtos" hidden>
+        <div class="row">
+            <div class="col-12" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+                <h2 style="margin:0">Catálogo de Produtos</h2>
+                <div class="actions">
+                    <input id="prod-search" placeholder="Buscar produto..." />
+                    <button class="btn primary" id="btn-add-prod">Adicionar</button>
+                </div>
+            </div>
+            <div class="col-12">
+                <table>
+                    <thead><tr><th>Produto</th><th>Preço</th><th>Ações</th></tr></thead>
+                    <tbody id="tb-produtos"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- FICHA -->
+    <section id="view-ficha" class="panel" role="tabpanel" aria-labelledby="tab-ficha" hidden>
+        <div class="actions" style="justify-content:space-between">
+            <div class="actions">
+                <button class="btn" id="btn-voltar">← Clientes</button>
+                <span class="muted">Cliente:</span> <span class="tag" id="tag-cliente">—</span>
+            </div>
+            <div class="actions">
+                <span class="pill">Trocar: <select id="sel-cliente"></select></span>
+            </div>
+        </div>
+
+        <div style="height:8px"></div>
+        <h3 style="margin:0 0 8px">Novo Serviço</h3>
+        <div class="row">
+            <div class="col-3"><label>Caixa</label><input id="sv-caixa" /></div>
+            <div class="col-3"><label>O.S.</label><input id="sv-os" /></div>
+            <div class="col-3"><label>Produto</label><select id="sv-produto"></select></div>
+            <div class="col-3"><label>Qtd.</label><input id="sv-qty" type="number" min="1" value="1" /></div>
+            <div class="col-4"><label>Data</label><input id="sv-data" type="date" /></div>
+            <div class="col-4"><label>Pagamento</label>
+                <select id="sv-pagamento">
+                    <option value="PENDENTE">Pendente</option>
+                    <option value="PIX">Pix</option>
+                    <option value="DINHEIRO">Dinheiro</option>
+                    <option value="DEBITO">Débito</option>
+                    <option value="CREDITO">Crédito</option>
+                </select>
+            </div>
+            <div class="col-4 actions"><button class="btn primary" id="btn-add-servico" style="margin-top:22px">Adicionar Serviço</button></div>
+        </div>
+
+        <div class="kpis">
+            <div class="kpi"><span class="ttl">Saldo pendente</span><b id="kpi-pendente">R$ 0,00</b></div>
+            <div class="kpi"><span class="ttl">Total pago</span><b id="kpi-pago">R$ 0,00</b></div>
+            <div class="kpi"><span class="ttl">Serviços</span><b id="kpi-qtd">0</b></div>
+        </div>
+
+        <div class="actions" style="justify-content:flex-end">
+            <button class="btn" id="btn-relatorio">📄 Relatório de Pendentes</button>
+            <button class="btn primary" id="btn-pagamento-total">Quitar Tudo</button>
+        </div>
+
+        <table>
+            <thead>
+            <tr>
+                <th>Caixa</th><th>O.S.</th><th>Produto</th><th>Qtd</th>
+                <th>Valor (R$)</th><th>Pago (R$)</th><th>Saldo (R$)</th>
+                <th>Data</th><th>Status</th><th>Ações</th>
+            </tr>
+            </thead>
+            <tbody id="tb-servicos"></tbody>
+        </table>
+
+        <div id="relatorio" class="panel" style="margin-top:12px;display:none"></div>
+    </section>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    // ============= ROTAS (produtos são globais) =============
+    const ROUTES = {
+      customers: { list: '/api/customers', create: '/api/customers', update: id => `/api/customers/${id}`, delete: id => `/api/customers/${id}` },
+      products:  { list: '/api/products', create: '/api/products', update: id => `/api/products/${id}`, delete: id => `/api/products/${id}` },
+      services:  { list: cId => `/api/services?customerId=${encodeURIComponent(cId)}`, create: '/api/services', update: id => `/api/services/${id}`, delete: id => `/api/services/${id}`, pay: id => `/api/services/${id}/pay` },
+      stream: '/api/stream'
+    }
+
+    // ============= HELPERS =============
+    const q=(s,el=document)=>el.querySelector(s), qa=(s,el=document)=>[...el.querySelectorAll(s)]
+    const fmtBR = n => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n||0))
+    const toast=(m,err=false)=>{const t=q('#toast');t.textContent=m;t.classList.toggle('error',!!err);t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+    const todayIso=()=> new Date().toISOString().split('T')[0]
+    function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
+    async function api(url, opts){const res=await fetch(url,Object.assign({headers:{'Content-Type':'application/json','Accept':'application/json'}},opts||{}));const text=await res.text().catch(()=>res.statusText);if(!res.ok) throw new Error(text||`HTTP ${res.status}`);try{return JSON.parse(text)}catch{return text}}
+
+    // ============= MAPAS DTO/UI =============
+    const mapCustomerFromApi=c=>({id:c.id??c.customerId??c.codigo,nome:c.name??c.nome??'',telefone:c.telephone??c.phone??c.telefone??''})
+    const mapProductFromApi =p=>({id:p.id??p.productId,nome:p.name??p.nome??'',price:Number(p.price??p.valor??0)})
+    const mapServiceFromApi =s=>({id:s.id,caixa:s.caixa??s.pos??'',os:s.os??'',productId:s.productId??s.product?.id,productName:s.productName??s.product?.name??'',quantity:Number(s.quantity??1),value:Number(s.totalValue??s.value??0),paidValue:Number(s.paidValue??0),date:s.date??todayIso(),paymentType:s.paymentType??'PENDENTE',customerId:s.customerId??s.customer?.id})
+    const mapServiceToApi=(s,cid)=>({id:s.id,pos:s.caixa,os:s.os,productId:s.productId,quantity:s.quantity??1,date:s.date,paymentType:s.paymentType,customerId:cid})
+
+    // ============= NAV =============
+    const tabClientes=q('#tab-clientes'), tabProdutos=q('#tab-produtos'), tabFicha=q('#tab-ficha')
+    const viewClientes=q('#view-clientes'), viewProdutos=q('#view-produtos'), viewFicha=q('#view-ficha')
+    function show(v){viewClientes.hidden=viewProdutos.hidden=viewFicha.hidden=true;v.hidden=false}
+    tabClientes.onclick=()=>{tabClientes.setAttribute('aria-selected','true');tabProdutos.setAttribute('aria-selected','false');tabFicha.setAttribute('aria-selected','false');show(viewClientes); hideRelatorio(); carregarClientes()}
+    tabProdutos.onclick=()=>{tabClientes.setAttribute('aria-selected','false');tabProdutos.setAttribute('aria-selected','true');tabFicha.setAttribute('aria-selected','false');show(viewProdutos); hideRelatorio(); carregarProdutos()}
+    tabFicha.onclick=()=>{if(!state.currentCustomer) return;tabClientes.setAttribute('aria-selected','false');tabProdutos.setAttribute('aria-selected','false');tabFicha.setAttribute('aria-selected','true');show(viewFicha)}
+
+    // ============= STATE =============
+    const state={customers:[],products:[],services:[],currentCustomer:null}
+
+    // ============= CLIENTES =============
+    const listaClientes=q('#lista-clientes')
+    async function carregarClientes(){try{const data=await api(ROUTES.customers.list);const arr=Array.isArray(data)?data:(Array.isArray(data?.content)?data.content:[]);state.customers=arr.map(mapCustomerFromApi);renderClientes();preencherSelCliente()}catch(e){toast('Erro ao carregar clientes: '+e.message,true)}}
+    function renderClientes(){const term=q('#cli-search').value.trim().toLowerCase();const items=term?state.customers.filter(c=>c.nome.toLowerCase().includes(term)):state.customers;listaClientes.innerHTML='';if(!items.length){const empty=document.createElement('div');empty.className='col-12 muted';empty.textContent='Nenhum cliente.';listaClientes.appendChild(empty);return}items.forEach(c=>{const el=document.createElement('div');el.className='col-6';el.innerHTML=`<div class="panel" style="padding:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><div style=font-weight:900>${esc(c.nome)}</div><div class=muted>${esc(c.telefone)}</div></div><div class=actions><button class=btn data-act=ficha>Abrir Ficha</button><button class=btn data-act=edit>Editar</button><button class="btn danger" data-act=del>Excluir</button></div></div></div>`;el.querySelector('.actions').onclick=async ev=>{const act=ev.target.getAttribute('data-act');if(!act) return; if(act==='ficha'){openFicha(c);return} if(act==='del'){if(!confirm(`Excluir "${c.nome}" e dados associados?`)) return;try{await api(ROUTES.customers.delete(c.id),{method:'DELETE'});toast('Cliente excluído');await carregarClientes()}catch(e){toast('Erro ao excluir: '+e.message,true)}} if(act==='edit'){const novo=prompt('Nome:',c.nome);if(novo===null) return;const tel=prompt('Telefone:',c.telefone);if(tel===null) return;try{await api(ROUTES.customers.update(c.id),{method:'PUT',body:JSON.stringify({name:novo,telephone:tel})});toast('Atualizado');await carregarClientes()}catch(e){toast('Erro ao atualizar: '+e.message,true)}}};listaClientes.appendChild(el)})}
+    function openFicha(c){state.currentCustomer=c; q('#tag-cliente').textContent=c.nome; tabFicha.removeAttribute('disabled'); tabFicha.click(); hideRelatorio(); preencherSelCliente(); carregarProdutos(); carregarServicos()}
+    q('#btn-add-cliente').onclick=async()=>{const nome=q('#cli-nome').value.trim();const fone=q('#cli-fone').value.trim();if(!nome||!fone) return toast('Informe nome e telefone',true);try{await api(ROUTES.customers.create,{method:'POST',body:JSON.stringify({name:nome,telephone:fone})});q('#cli-nome').value='';q('#cli-fone').value='';toast('Cliente salvo');await carregarClientes()}catch(e){toast('Erro ao salvar: '+e.message,true)}}
+    q('#cli-search').oninput=renderClientes; q('#btn-recarregar').onclick=carregarClientes
+
+    function preencherSelCliente(){const sel=q('#sel-cliente'); sel.innerHTML=''; state.customers.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.nome;sel.appendChild(o)}); if(state.currentCustomer){sel.value=state.currentCustomer.id}}
+    q('#sel-cliente').onchange=()=>{const id=q('#sel-cliente').value;const c=state.customers.find(x=>String(x.id)===String(id)); if(c){ hideRelatorio(); openFicha(c) }}
+
+    // ============= PRODUTOS (globais) =============
+    const tbProdutos=q('#tb-produtos'), selProduto=q('#sv-produto')
+    async function carregarProdutos(){ try{ const data=await api(ROUTES.products.list); state.products=(Array.isArray(data)?data:[]).map(mapProductFromApi); renderProdutos(); preencherProdutosFicha(); }catch(e){ toast('Erro ao carregar produtos: '+e.message,true) } }
+    function renderProdutos(){ const term=q('#prod-search').value?.toLowerCase()||''; const items=term? state.products.filter(p=>p.nome.toLowerCase().includes(term)) : state.products; tbProdutos.innerHTML=''; if(!items.length){ tbProdutos.innerHTML='<tr><td colspan=3 class=muted>Nenhum produto.</td></tr>'; return } items.forEach((p,i)=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${esc(p.nome)}</td><td>${fmtBR(p.price)}</td><td class=actions><button class=btn data-act=edit data-i=${i}>Editar</button><button class="btn danger" data-act=del data-i=${i}>Excluir</button></td>`; tbProdutos.appendChild(tr) }) }
+    function preencherProdutosFicha(){ selProduto.innerHTML='<option value="">Selecione</option>'; state.products.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=`${p.nome} — ${fmtBR(p.price)}`; selProduto.appendChild(o) }) }
+    q('#prod-search').oninput=renderProdutos
+    tbProdutos.onclick=async e=>{ const act=e.target.getAttribute('data-act'); if(!act) return; const i=Number(e.target.getAttribute('data-i')); const p=state.products[i]; if(act==='edit'){ const nome=prompt('Produto:',p.nome); if(nome===null) return; const preco=prompt('Preço (R$):',p.price); if(preco===null) return; try{ await api(ROUTES.products.update(p.id),{method:'PUT',body:JSON.stringify({name:nome,price:Number(preco)})}); toast('Produto atualizado'); await carregarProdutos() }catch(err){ toast('Erro ao atualizar: '+err.message,true) } } if(act==='del'){ if(!confirm('Excluir produto?')) return; try{ await api(ROUTES.products.delete(p.id),{method:'DELETE'}); toast('Produto excluído'); await carregarProdutos() }catch(err){ toast('Erro ao excluir: '+err.message,true) } } }
+    q('#btn-add-prod').onclick=async()=>{ const nome=prompt('Nome do produto:'); if(!nome) return; const preco=prompt('Preço (R$):','0'); if(preco===null) return; try{ await api(ROUTES.products.create,{method:'POST',body:JSON.stringify({name:nome.trim(),price:Number(preco)})}); toast('Produto adicionado'); await carregarProdutos() }catch(e){ toast('Erro ao adicionar: '+e.message,true) } }
+
+    // ============= SERVIÇOS =============
+    const tbServicos=q('#tb-servicos'), kpiPend=q('#kpi-pendente'), kpiPago=q('#kpi-pago'), kpiQtd=q('#kpi-qtd')
+    async function carregarServicos(){ if(!state.currentCustomer) return; try{ const data=await api(ROUTES.services.list(state.currentCustomer.id)); const arr=Array.isArray(data)?data:(Array.isArray(data?.content)?data.content:[]); state.services=arr.map(mapServiceFromApi); renderServicos(); atualizarKPIs(); }catch(e){ if(String(e.message).includes('"status":404')) { console.warn('GET /api/services 404 (mantendo estado local)'); return } toast('Erro ao carregar serviços: '+e.message,true) } }
+    function renderServicos(){ tbServicos.innerHTML=''; state.services.forEach((s,i)=>{ const saldo=Math.max(0,Number(s.value)-Number(s.paidValue)); const status = (saldo<=0) ? '<span class="tag" style="border-color:#cfe3d6">Pago</span>' : esc(s.paymentType||'PENDENTE'); const tr=document.createElement('tr'); tr.innerHTML=`<td>${esc(s.caixa)}</td><td>${esc(s.os)}</td><td>${esc(s.productName||nomeProduto(s.productId))}</td><td>${s.quantity}</td><td>${fmtBR(s.value)}</td><td>${fmtBR(s.paidValue)}</td><td>${fmtBR(saldo)}</td><td>${fmtData(s.date)}</td><td>${status}</td><td class=actions><button class=btn data-act=pay data-i=${i}>Pagar</button><button class=btn data-act=edit data-i=${i}>Editar</button><button class="btn danger" data-act=del data-i=${i}>Excluir</button></td>`; tbServicos.appendChild(tr) }) }
+    function nomeProduto(id){ const p=state.products.find(x=>x.id==id); return p? p.nome:'' }
+    function fmtData(iso){ if(!iso) return ''; const [y,m,d]=String(iso).split('-'); return `${d}/${m}` }
+
+    // pequeno registro para evitar duplicar via SSE logo após POST
+    const sseSkip=new Set(); const markSkip=id=>{ if(!id) return; sseSkip.add(String(id)); setTimeout(()=>sseSkip.delete(String(id)),2000) }
+
+    q('#btn-add-servico').onclick=async()=>{ if(!state.currentCustomer) return; const novo={ caixa:q('#sv-caixa').value.trim(), os:q('#sv-os').value.trim(), productId:selProduto.value, quantity:Number(q('#sv-qty').value||1), date:q('#sv-data').value||todayIso(), paymentType:q('#sv-pagamento').value }; if(!novo.caixa||!novo.os||!novo.productId||!novo.date||!novo.paymentType) return toast('Preencha todos os campos',true); try{ const created=await api(ROUTES.services.create,{method:'POST',body:JSON.stringify(mapServiceToApi(novo,state.currentCustomer.id))}); if(created&&typeof created==='object'){ const s=mapServiceFromApi(created); markSkip(s.id); if(!state.currentCustomer||s.customerId===state.currentCustomer.id){ state.services.unshift(s); renderServicos(); atualizarKPIs(); } } else { await carregarServicos() } ['#sv-caixa','#sv-os'].forEach(id=>q(id).value=''); q('#sv-qty').value=1; q('#sv-data').value=todayIso(); q('#sv-pagamento').value='PENDENTE'; selProduto.selectedIndex=0; toast('Serviço adicionado') }catch(e){ toast('Erro ao adicionar serviço: '+e.message,true) } }
+
+    tbServicos.onclick=async e=>{ const act=e.target.getAttribute('data-act'); if(!act) return; const i=Number(e.target.getAttribute('data-i')); const s=state.services[i]; if(act==='del'){ if(!confirm('Excluir serviço?')) return; try{ await api(ROUTES.services.delete(s.id),{method:'DELETE'}); state.services.splice(i,1); renderServicos(); atualizarKPIs(); toast('Excluído') }catch(err){ toast('Erro ao excluir: '+err.message,true) } return } if(act==='edit'){ const caixa=prompt('Caixa:',s.caixa); if(caixa===null) return; const os=prompt('O.S.:',s.os); if(os===null) return; const qty=prompt('Quantidade:',s.quantity); if(qty===null) return; const dt=prompt('Data (yyyy-MM-dd):',s.date); if(dt===null) return; const metodo = await pickFormaPagamento(s.paymentType||'PENDENTE'); if(!metodo) return; const payload={...s,caixa,os,quantity:Number(qty||1),date:dt,paymentType:metodo}; try{ const up=await api(ROUTES.services.update(s.id),{method:'PUT',body:JSON.stringify(mapServiceToApi(payload,state.currentCustomer.id))}); const upd=mapServiceFromApi(up); state.services[i]=upd; renderServicos(); atualizarKPIs(); toast('Atualizado') }catch(err){ toast('Erro ao atualizar: '+err.message,true) } return } if(act==='pay'){ const saldo=Math.max(0,Number(s.value)-Number(s.paidValue)); if(saldo<=0) return toast('Nada a pagar'); const valor=prompt(`Valor a pagar (saldo ${fmtBR(saldo)}):`,saldo.toFixed(2)); if(valor===null) return; const metodo=await pickFormaPagamento('PIX'); if(!metodo) return; try{ const up=await api(ROUTES.services.pay(s.id),{method:'PATCH',body:JSON.stringify({value:Number(valor),paymentType:metodo})}); const upd=mapServiceFromApi(up); state.services[i]=upd; renderServicos(); atualizarKPIs(); toast('Pagamento registrado') }catch(err){ toast('Erro no pagamento: '+err.message,true) } } }
+
+    function atualizarKPIs(){ const pend=state.services.reduce((a,s)=>a+Math.max(0,Number(s.value)-Number(s.paidValue)),0); const pago=state.services.reduce((a,s)=>a+Number(s.paidValue||0),0); q('#kpi-pendente').textContent=fmtBR(pend); q('#kpi-pago').textContent=fmtBR(pago); q('#kpi-qtd').textContent=String(state.services.length) }
+    function hideRelatorio(){ const rel=q('#relatorio'); rel.style.display='none'; rel.innerHTML='' }
+    q('#btn-relatorio').onclick=()=>{ const pend=state.services.filter(s=> (Number(s.value)-Number(s.paidValue))>0); if(!pend.length){ hideRelatorio(); return toast('Sem pendências') } let total=0; let html=`<table style=margin:0><thead><tr><th>O.S.</th><th>Produto</th><th>Saldo (R$)</th></tr></thead><tbody>`; pend.forEach(s=>{ const saldo=Math.max(0, Number(s.value)-Number(s.paidValue)); total+=saldo; html+=`<tr><td>${esc(s.os)}</td><td>${esc(s.productName||nomeProduto(s.productId))}</td><td style=text-align:right>${saldo.toFixed(2)}</td></tr>` }); html+=`</tbody><tfoot><tr><td colspan=2 style=text-align:right>Total pendente:</td><td style=text-align:right>R$ ${total.toFixed(2)}</td></tr></tfoot></table><div class=actions><button class=btn id=btn-csv>Exportar CSV</button></div>`; const rel=q('#relatorio'); rel.innerHTML=html; rel.style.display='block'; q('#btn-csv').onclick=()=>{ const linhas=[["O.S.","Produto","Saldo (R$)"], ...pend.map(s=>[s.os, s.productName||nomeProduto(s.productId), (Math.max(0, Number(s.value)-Number(s.paidValue))).toFixed(2)])]; const csv=linhas.map(l=> l.map(v=> '"'+String(v).replaceAll('"','""')+'"').join(';')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download=`pendentes_${state.currentCustomer?.nome||'cliente'}.csv`; a.click(); URL.revokeObjectURL(a.href) } }
+    q('#btn-pagamento-total').onclick = async () => {
+  const pend = state.services.filter(s => (Number(s.value) - Number(s.paidValue)) > 0);
+  if (!pend.length) return toast('Sem pendências');
+
+  const forma = await pickFormaPagamento('PIX');
+  if (!forma) return;
+
+  // dispara todos os PATCHs
+  const results = await Promise.allSettled(
+    pend.map(s => api(ROUTES.services.pay(s.id), {
+      method: 'PATCH',
+      body: JSON.stringify({
+        value: Number(Number(s.value) - Number(s.paidValue)),
+        paymentType: forma
+      })
+    }))
+  );
+
+  // aplica atualização otimista local nos que **de fato** retornaram OK
+  results.forEach((r, idx) => {
+    if (r.status === 'fulfilled') {
+      const s = pend[idx];
+      const saldo = Math.max(0, Number(s.value) - Number(s.paidValue));
+      const i = state.services.findIndex(x => String(x.id) === String(s.id));
+      if (i >= 0 && saldo > 0) {
+        state.services[i].paidValue = Number(state.services[i].paidValue || 0) + saldo;
+        state.services[i].paymentType = forma;
+      }
+    }
+  });
+
+  renderServicos();
+  atualizarKPIs();
+  hideRelatorio();
+
+  const fails = results.filter(r => r.status === 'rejected').length;
+  if (fails) toast(`Quitado com ${fails} falha(s).`, true);
+  else toast('Tudo quitado');
+};
+
+    // ============= SSE (tempo real) opcional =============
+    ;(function live(){try{const es=new EventSource(ROUTES.stream);const upsert=o=>{const s=mapServiceFromApi(JSON.parse(o)); if(!state.currentCustomer||s.customerId!==state.currentCustomer.id) return; if(sseSkip.has(String(s.id))) return; const i=state.services.findIndex(x=> String(x.id)===String(s.id)); if(i>=0) state.services[i]=s; else state.services.unshift(s); renderServicos(); atualizarKPIs();}; es.addEventListener('service-created',e=>upsert(e.data)); es.addEventListener('service-updated',e=>upsert(e.data)); es.addEventListener('service-deleted',e=>{const id=String(e.data).replace(/"/g,''); const i=state.services.findIndex(x=>String(x.id)===String(id)); if(i>=0){state.services.splice(i,1); renderServicos(); atualizarKPIs();}}); es.addEventListener('product-created',()=>carregarProdutos()); es.addEventListener('product-updated',()=>carregarProdutos()); es.addEventListener('product-deleted',()=>carregarProdutos()); es.addEventListener('customer-created',()=>carregarClientes()); es.addEventListener('customer-updated',()=>carregarClientes()); es.addEventListener('customer-deleted',()=>carregarClientes());}catch(_){}})()
+
+    // ============= BOOT =============
+    (async function init(){ q('#sv-data').value=todayIso(); await carregarClientes(); await carregarProdutos(); // retry rápido se a lista vier vazia
+      if(!state.customers.length){ setTimeout(carregarClientes, 600) }
+      const qp=new URLSearchParams(location.search); const nome=qp.get('cliente'); if(nome){ const c=state.customers.find(x=> x.nome===nome)||state.customers[0]; if(c) openFicha(c) } })()
+</script>
+</body>
+</html>

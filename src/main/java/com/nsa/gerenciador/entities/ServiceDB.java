@@ -1,5 +1,8 @@
 package com.nsa.gerenciador.entities;
 
+import com.fasterxml.jackson.annotation.JsonIdentityReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.nsa.gerenciador.entities.enums.PaymentStatus;
 import com.nsa.gerenciador.entities.enums.PaymentType;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -28,13 +31,30 @@ public class ServiceDB {
     @NonNull
     private String os;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false)
+    @JsonIgnoreProperties({"customer"})
+    @JsonIdentityReference(alwaysAsId = true)
     private ProductDB product;
 
     @NonNull
     private Integer quantity;
 
-    private BigDecimal value = BigDecimal.valueOf(product.getPrice().doubleValue() * quantity);
+    @Column(nullable=false, precision=10, scale=2)
+    private BigDecimal totalValue;
+
+    @Column(nullable=false, precision=10, scale=2)
+    private BigDecimal paidValue = BigDecimal.ZERO;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false, length=16)
+    private PaymentStatus status = PaymentStatus.PENDENTE;
+
+    @PrePersist @PreUpdate
+    void calcTotal() {
+        if (product != null && quantity != null)
+            totalValue = product.getPrice().multiply(BigDecimal.valueOf(quantity));
+    }
 
     @NonNull
     private LocalDate date;
@@ -43,7 +63,10 @@ public class ServiceDB {
     @NonNull
     private PaymentType paymentType;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
+    @JsonIgnoreProperties({"services","products"})
+    @JsonIdentityReference(alwaysAsId = true)
     private CustomerDB customer;
 
 }
